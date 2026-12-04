@@ -1,0 +1,13 @@
+.DS_Store
+*.log
+*.nav
+*.snm
+*.aux
+*.toc
+*.out
+out/
+books/
+private/
+temp/
+.vscode/
+
