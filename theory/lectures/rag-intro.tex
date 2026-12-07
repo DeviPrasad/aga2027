@@ -160,6 +160,50 @@
 \end{frame}
 
 \begin{frame}\frametitle{RAG-Token Model}
+    \begin{equation}
+    p_{\text{RAG-Token}}(y \mid x)
+    \approx \prod_{i=1}^{N}
+        \sum_{z \in \text{top-}k(p(\cdot \mid x))}
+        p_\eta(z \mid x)\, p_\theta(y_i \mid x, z, y_{< i})
+    \end{equation}
+    \vsp
+
+    \begin{itemize}
+        \item $p_\eta$ is the dense passage retriever (DPR).
+        \item $p_\theta$ is the generator (BART).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{RAG-Token Model}
+    The RAG-Token model can be seen as a standard,
+    autoregressive seq2seq generator with
+    transition probability define as:
+
+    \begin{equation}
+        p'_\theta(y_i \mid x, y_{<i})
+            = \sum_{z \in \text{top-}k(p(\cdot \mid x))}
+                p_\eta(z \mid x)\, p_\theta(y_i \mid x, z, y_{<i})
+    \end{equation}
+    \vsp
+
+    \begin{itemize}
+        \item $p_\eta$ is the dense passage retriever (DPR).
+        \item $p_\theta$ is the generator (BART).
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}\frametitle{RAG-Token Model}
+    \begin{itemize}
+        \item In RAG, $z$ is the retrieved document.
+        \item The model does not commit to one document.
+        \item It weights each document's
+            prediction by how relevant that document is,
+            $p_\eta(z \mid x)$, and adds them up.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{RAG-Token Model}
     In the RAG-Token model we can draw a different
     latent document for each target token and
     marginalize accordingly.
