@@ -1,0 +1,198 @@
+\documentclass[12pt]{beamer}
+\usetheme{moloch}
+
+\usepackage{amsmath,amscd}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xcolor}
+\usepackage{array}
+
+\setbeamercolor{background canvas}{bg=black}
+\setbeamercolor{normal text}{fg=white}
+
+\definecolor{charcoal}{HTML}{36454F}
+\definecolor{cgreen}{rgb}{0,0.6,0}
+\definecolor{cgray}{rgb}{0.5,0.5,0.5}
+\definecolor{cbrown}{rgb}{0.75,0.6,0.3}
+\definecolor{question}{rgb}{1.0,0.75,0.1}
+\definecolor{clightblue}{rgb}{0.55,0.75,0.9}
+\definecolor{yellow}{rgb}{1.0, 1.0, 0.0}
+\definecolor{comment}{rgb}{0.97, 0.74, 0.4}
+\definecolor{codepy}{rgb}{0.9, 0.85, 0.85} %{#F8BC65}
+\definecolor{funcolor}{rgb}{0.47, 0.6, 0.8}
+\definecolor{midgray}{rgb}{0.4, 0.4, 0.3}
+\definecolor{indexwhite}{rgb}{0.9, 0.9, 0.9}
+
+\setmainfont{texgyrepagella}[
+  Extension = .otf,
+  UprightFont = *-regular,
+  BoldFont = *-bold,
+  ItalicFont = *-italic,
+  BoldItalicFont = *-bolditalic,
+  Color=white,
+]
+\setmathfont{texgyrepagella-math.otf}
+
+\newcommand{\FrameTitle}[2]{\frametitle{#1 \hfill \small\textnormal{\textcolor{midgray}{#2}}}}
+\newcommand{\snl}{\vspace*{4pt}\\}
+\newcommand{\nl}{\vspace*{1em}\\}
+\newcommand{\vsp}{\vspace*{1em}}
+\newcommand{\vsppt}[1]{\vspace*{#1pt}}
+
+\begin{document}
+\title{\center{Retrieval-Augmented Generation\\for\\Knowledge-Intensive NLP Tasks\\ \vsp}}
+\author{\center{Devi Prasad M \\ Manipal School of Information Sciences \\ Manipal \\}}
+\date{\center{December 2026}}
+\maketitle
+
+\begin{frame}\frametitle{Language Models}
+    A language model is a statistical model that
+    predicts the next word in a sequence of words,
+    given the previous words.
+
+    \vsp
+
+    We can think of a language model as a function
+    that takes a sequence of words as input and
+    outputs a probability distribution over the
+    next word in the sequence.
+\end{frame}
+
+\begin{frame}\frametitle{Autoregressive Language Models}
+    \emph{Autoregressive} combines \emph{auto} (self) and
+    \emph{regression} (predicting one variable from
+    others).
+    \vsp
+
+    An autoregressive model predicts each
+    element of a sequence from the earlier elements of
+    the same sequence.
+    \vsp
+
+    It is formally defined as
+    \begin{equation}
+        P(w_1, w_2, \ldots, w_n) = \prod_{i=1}^{n} P(w_i \mid w_1, w_2, \ldots, w_{i-1})
+    \end{equation}
+    Or, in terms of tokens $t_i$:
+    \begin{equation}
+        P(t_{1},t_{2},\dots ,t_{n})=\prod_{i=1}^{n} P(t_i \mid t_{<i})
+    \end{equation}
+
+\end{frame}
+
+\begin{frame}\frametitle{Autoregressive Language Models}
+    An autoregressive language model is defined by its
+    use of conditional probabilities.
+
+    \vsp
+
+    It factorizes the joint probability of
+    an entire sequence of tokens into a product of
+    conditional probabilities, predicting each token
+    based strictly on all the preceding tokens
+    $P(t_i \mid t_{<i})$.
+\end{frame}
+
+\begin{frame}\frametitle{Autoregressive Language Models}
+    During text generation, at step $i$ the model outputs a
+    conditional probability distribution
+    $p(y_i \mid x, y_{<i})$ over the entire vocabulary.
+
+    \vsp
+
+    A decoding method (greedy, sampling or beam search)
+    uses this distribution to choose the next token.
+
+    \vsp
+
+    The chosen token is appended to the sequence, and
+    the updated sequence becomes the condition for
+    computing the distribution at step $i+1$.
+\end{frame}
+
+\begin{frame}\frametitle{Demo with Qwen-1.5}
+    \begin{itemize}
+        \item Qwen1.5-0.5B and SmolLM-135M local models.
+        \item HuggingFace Transformers library for the experiments.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Retrieval-Augmented Generation (RAG)}
+\begin{itemize}
+    \item Large pre-trained language models are known
+        to store factual knowledge in their parameters.
+    \item However, task-specific architecture perform
+        better in specialized domains.
+    \item Updating the world knowledge in a
+        large language model is expensive and time-consuming.
+    \item LLMs fail to produce provenance for their answers,
+        which is important in many applications.
+\end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{RAG for NLP Tasks}
+    \href{https://arxiv.org/pdf/2005.11401}{https://arxiv.org/pdf/2005.11401}
+
+    \begin{itemize}
+        \item Introduces a general-purpose fine-tuning
+            recipe for retrieval-augmented generation.
+        \item Combines pre-trained parametric and
+            non-parametric memory for language generation.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Marginalization}
+    Suppose two random variables
+    $y$ and $z$ have a joint distribution $p(y, z)$.
+    \vsp
+
+    To get the distribution of $y$ alone, we add up the
+    joint probability over every possible value of $z$:
+    \[
+      p(y) = \sum_{z} p(y, z) = \sum_{z} p(z)\, p(y \mid z).
+    \]
+
+    This is called \emph{marginalizing out} $z$.
+
+    \vsp
+    After the sum, $z$ no longer appears in the result.
+
+\end{frame}
+
+\begin{frame}\frametitle{RAG-Token Model}
+    In the RAG-Token model we can draw a different
+    latent document for each target token and
+    marginalize accordingly.
+
+
+    \begin{itemize}
+        \item The RAG-Token model marginalizes over
+            all retrieved documents for each token
+            generated by the decoder.
+        \item It is trained end-to-end using the
+            standard maximum likelihood objective.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{}
+\end{frame}
+
+\begin{frame}\frametitle{}
+\end{frame}
+
+\begin{frame}\frametitle{}
+\end{frame}
+
+\begin{frame}\frametitle{}
+\end{frame}
+
+\begin{frame}\frametitle{}
+\end{frame}
+
+\begin{frame}\frametitle{}
+\end{frame}
+
+\begin{frame}\frametitle{}
+\end{frame}
+
+\end{document}
