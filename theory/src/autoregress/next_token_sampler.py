@@ -201,10 +201,6 @@ def generate_continuation(lm, tokenizer, input_ids, vocab_size):
     print(tokenizer.decode(input_ids[0]))
 
 
-# -----------------------------------------------------------------------------
-# Main
-# -----------------------------------------------------------------------------
-
 def main():
     assert TEMPERATURE > 0, "TEMPERATURE must be positive"
     assert TOP_K >= 0, "TOP_K must be 0 or more"
