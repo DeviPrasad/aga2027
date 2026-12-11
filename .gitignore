@@ -7,6 +7,7 @@ __pycache__
 *.snm
 *.aux
 *.toc
+*.vrb
 *.out
 out
 books

@@ -3,9 +3,11 @@
 
 \usepackage{amsmath,amscd}
 \usepackage{fontspec}
-\usepackage{unicode-math}
 \usepackage{xcolor}
 \usepackage{array}
+\usepackage{caption}
+\usepackage{mathtools}
+\usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
 
 \setbeamertemplate{caption}[numbered]
 
@@ -25,6 +27,12 @@
 \definecolor{midgray}{rgb}{0.4, 0.4, 0.3}
 \definecolor{indexwhite}{rgb}{0.9, 0.9, 0.9}
 
+\hypersetup{
+    colorlinks=true,
+    linkcolor=clightblue,
+    urlcolor=clightblue
+}
+
 \setmainfont{texgyrepagella}[
   Extension = .otf,
   UprightFont = *-regular,
@@ -34,6 +42,20 @@
   Color=white,
 ]
 \setmathfont{texgyrepagella-math.otf}
+
+\usepackage{listings}
+   \usepackage{xcolor}
+   \lstdefinestyle{onblack}{
+     language=Python,
+     basicstyle=\ttfamily\footnotesize\color{white},
+     keywordstyle=\color{orange}\bfseries,
+     commentstyle=\color{lightgray}\itshape,
+     stringstyle=\color{yellow},
+     showstringspaces=false,
+     columns=fullflexible,
+     keepspaces=true,
+     frame=none
+}
 
 \newcommand{\FrameTitle}[2]{\frametitle{#1 \hfill \small\textnormal{\textcolor{midgray}{#2}}}}
 \newcommand{\snl}{\vspace*{4pt}\\}
@@ -47,7 +69,7 @@
 \date{\center{December 2026}}
 \maketitle
 
-\begin{frame}\frametitle{Language Models}
+\begin{frame}\frametitle{What is a Language Model}
     A language model is a statistical model that
     predicts the next word in a sequence of words,
     given the previous words.
@@ -60,7 +82,7 @@
     next word in the sequence.
 \end{frame}
 
-\begin{frame}\frametitle{Autoregressive Language Models}
+\begin{frame}\frametitle{Autoregressive Language Model}
     \emph{Autoregressive} combines \emph{auto} (self) and
     \emph{regression} (predicting one variable from
     others).
@@ -73,46 +95,97 @@
 
     It is formally defined as
     \begin{equation}
-        P(w_1, w_2, \ldots, w_n) = \prod_{i=1}^{n} P(w_i \mid w_1, w_2, \ldots, w_{i-1})
+        p(w_1, w_2, \ldots, w_n) = \prod_{i=1}^{n} p(w_i \mid w_1, w_2, \ldots, w_{i-1})
     \end{equation}
     Or, in terms of tokens $t_i$:
     \begin{equation}
-        P(t_{1},t_{2},\dots ,t_{n})=\prod_{i=1}^{n} P(t_i \mid t_{<i})
+        p(t_{1},t_{2},\dots ,t_{n})=\prod_{i=1}^{n} p(t_i \mid t_{<i})
     \end{equation}
 
 \end{frame}
 
-\begin{frame}\frametitle{Autoregressive Language Models}
-    An autoregressive language model is defined by its
-    use of conditional probabilities.
-
-    \vsp
-
-    It factorizes the joint probability of
-    an entire sequence of tokens into a product of
-    conditional probabilities, predicting each token
-    based strictly on all the preceding tokens
-    $P(t_i \mid t_{<i})$.
+\begin{frame}\frametitle{Autoregressive Language Model}
+    \begin{itemize}
+        \item It \emph{factorizes} the
+            joint probability of an entire sequence of
+            tokens into a product of conditional
+            probabilities
+        \item[]
+        \item It predicts each token based strictly on
+            all the preceding tokens $p(t_i \mid t_{<i})$.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}\frametitle{Autoregressive Language Models}
+\begin{frame}\frametitle{Autoregressive Language Model - Decoding}
     During text generation, at step $i$ the model outputs a
     conditional probability distribution
     $p(y_i \mid x, y_{<i})$ over the entire vocabulary.
 
-    \vsp
+    \bigskip
 
-    A decoding method (greedy, sampling or beam search)
-    uses this distribution to choose the next token.
+    A decoding method uses this distribution to choose
+    the next token.
+    \begin{itemize}
+        \item Greedy decoding chooses the token with the
+        \item Sampling randomly selects a token according
+            to the distribution.
+        \item Beam search keeps track of the top $k$ sequences
+            at each step, expanding them in parallel.
+    \end{itemize}
+\end{frame}
 
-    \vsp
+\begin{frame}\frametitle{Autoregressive Language Model - Decoding}
+    {\color{gray}{During text generation, at step $i$ the model outputs a
+    conditional probability distribution
+    $p(y_i \mid x, y_{<i})$ over the entire vocabulary.}}
+
+    \bigskip
+
+    \textbf{Greedy decoding} chooses the token with the
+        highest probability.
+    \[
+        y_i = \operatorname*{arg\,max}_{y \in \mathcal{V}} p(y \mid y_{<i})
+    \]
+\end{frame}
+
+\begin{frame}\frametitle{Autoregressive Language Model - Decoding}
+    {\color{gray}{During text generation, at step $i$ the model outputs a
+    conditional probability distribution
+    $p(y_i \mid x, y_{<i})$ over the entire vocabulary.}}
+
+    \bigskip
+
+    \textbf{Top-}$k$\textbf{ sampling} truncates by rank,
+    keeping only the $k$ most probable tokens,
+    renormalizing, and sampling.
+
+    \bigskip
+
+    \textbf{Top-}$p$\textbf{ sampling}  (or nucleus sampling)
+    truncates by cumulative probability mass instead,
+    retaining the smallest head of tokens
+    whose probabilities sum to at least (commonly $p=0.9$).
+\end{frame}
+
+\begin{frame}\frametitle{Autoregressive Language Models}
+    {\color{gray}{During a sequence  generation, at step $i$
+    the model outputs a conditional probability
+    distribution $p(y_i \mid x, y_{<i})$ over
+    the entire vocabulary.}}
+
+    \bigskip
+
+    {\color{gray}{A decoding method uses this distribution to choose
+    the next token.}}
+
+    \bigskip
 
     The chosen token is appended to the sequence, and
     the updated sequence becomes the condition for
     computing the distribution at step $i+1$.
 \end{frame}
 
-\begin{frame}\frametitle{Demo with Qwen-1.5}
+\begin{frame}\frametitle{Demo with Small Base Models}
     \begin{itemize}
         \item Qwen1.5-0.5B and SmolLM-135M local models.
         \item HuggingFace Transformers library for the experiments.
@@ -132,47 +205,252 @@
 \end{itemize}
 \end{frame}
 
-\begin{frame}\frametitle{RAG for NLP Tasks}
-    \href{https://arxiv.org/pdf/2005.11401}{https://arxiv.org/pdf/2005.11401}
+\begin{frame}\frametitle{Retrieval Augmented Language Model - RAML}
+"In-Context Retrieval-Augmented Language Models", Ori Ram, et. al.
+\href{https://arxiv.org/pdf/2302.00083}{https://arxiv.org/pdf/2302.00083}
 
+\begin{figure}
+    \hspace*{-2.5em}\includegraphics[width=1.2\textwidth, height=0.3\textheight]{raml-example.png}
+    \captionsetup{margin={-6mm, 0pt}}
+    \caption{RALM prepends the retrieved document to the input prefix}
+    \label{fig:raml-example}
+  \end{figure}
+\end{frame}
+
+\begin{frame}\frametitle{Retrieval Augmented Language Model - RAML}
+\[
+    p(y_1, \ldots, y_n) = \prod_{i=1}^{n}
+        p_\theta\big(\,y_i \,\big| \,\big[\mathcal{R_c}(y_{<i}), y_{<i}\big]\big)
+\]
+
+$\mathcal{R_c}(x_{<i})$ is the retrieval function
+that returns a document for the input prefix $y_{<i}$.
+\bigskip
+
+$\big[a, b \big]$ denotes the concatenation of strings $a$ and $b$.
+\bigskip
+
+$p_\theta$ is the conditional probability of
+generating the next token $y_i$.
+\end{frame}
+
+\begin{frame}\frametitle{RAML Retrieval Strides}
+    To reduce the cost of calling the retriever,
+    it is better to perform retrieval only once
+    every $s > 1$ tokens to replace the
+    documents in the LM prefix during generation.
+    \bigskip
+
+    $s$ is called the \emph{retrieval stride}.
+
+    \[
+        p(y_1, \ldots, y_n) =
+            \prod_{j=0}^{n_s-1} \prod_{i=1}^{s}
+                p_\theta\big(\,y_{s \cdot j + i} \,\big| \,
+                    \big[\mathcal{R_c}(y_{<s \cdot j}), y_{(<s \cdot j + i)}\big]\big)
+    \]
+
+    $n_s = n/s$ is the number of retrieval strides.
+\end{frame}
+
+\begin{frame}\frametitle{RAML Retrieval Query Length}
+    The information at the very end of the prefix
+    tokens $y_{\le s \cdot j}$ is more relevant
+    to the generated tokens.
+    \bigskip
+
+    Therefore, retrieval query at stride $j$ is
+    restricted to the last $\ell$ tokens of the prefix.
+
+    \[
+        p(y_1, \ldots, y_n) =
+            \prod_{j=0}^{n_s-1} \prod_{i=1}^{s}
+                p_\theta\big(\,y_{s \cdot j + i} \,\big| \,
+                    \big[\mathcal{R_c}(q_j^{s,\ell}), y_{(<s \cdot j + i)}\big]\big)
+    \]
+    where $q_j^{s,\ell} = y_{s \cdot j - \ell + 1}, \ldots, y_{s \cdot j}$
+
+\end{frame}
+
+\begin{frame}\frametitle{RAML Retriever}
     \begin{itemize}
-        \item Introduces a general-purpose fine-tuning
-            recipe for retrieval-augmented generation.
-        \item Combines pre-trained parametric and
-            non-parametric memory for language generation.
+        \item $RC(x<i)$ is a deterministic retrieval step.
+        \item It returns one document (the top-1).
+        \item There is no role for propability distribution.
+        \item The document is concatenated in front of the prefix.
     \end{itemize}
+    \bigskip
+
+    The LM just conditions on a fixed $d = \mathcal{R_c}(y_{<i})$:
+    \[
+        p(a \mid q) = p_\theta(a \mid [d, q])
+    \]
 \end{frame}
 
 \begin{frame}\frametitle{RAG for NLP Tasks - Architecture}
     \begin{figure}
-    %\centering
-    \hspace*{-2em}\includegraphics[width=1.17\textwidth]{rag4-knowl-int-nlp.png}
+    \hspace*{-2.5em}\includegraphics[width=1.2\textwidth, height=0.5\textheight]{rag4-knowl-int-nlp.png}
     \caption{RAG: retriever and generator}
     \label{fig:rag-arch}
   \end{figure}
   \vfill
+  \centering
   \href{https://arxiv.org/pdf/2005.11401}{Source: https://arxiv.org/pdf/2005.11401}
 \end{frame}
 
+
 \begin{frame}\frametitle{}
+    "We marginalize the latent documents with
+    a top-K approximation, either on a \textbf{per-output
+    basis} (assuming the same document is responsible
+    for all tokens) or a \textbf{per-token basis}
+    (where different documents are responsible for
+    different tokens)".
+\end{frame}
+
+
+\begin{frame}\frametitle{Back to the Basics}
+    A short digression to refresh our memory.
+    \bigskip
+
+    \begin{itemize}
+        \item Conditional Probability
+        \item Conditional Distribution
+        \item Joint Distribution
+        \item Marginalization
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}\frametitle{Conditional Distribution and Joint Distribution}
+    \textbf{Conditional probability} $p(Y = y \mid X = x)$
+        gives the probability of a specific
+        outcome $y$  occurring, given variable $X$
+        took a specific value $x$.
+        \smallskip
+
+        The output is a single number between 0 and 1.
+    \bigskip
+
+    \pause
+    \textbf{Conditional distribution} $p(Y \mid X = x)$
+        specifies the probabilities for all
+        possible values of $Y$ given that $X$
+        is fixed at a known value $x$.
+        \smallskip
+
+        The output is a vector of probabilities
+        for each value of $Y$.
+    \bigskip
+
+    \pause
+    \textbf{Joint Distribution} $p(X, Y)$
+    specifies the probabilities $p(X = x, Y = y)$
+    for \emph{all} possible pairs of discrete
+    outcomes $(x, y)$ happening together.
+\end{frame}
+
+\begin{frame}\frametitle{Joint Distribution - An Example}
+    Assume we have two boxes containing red and blue balls.
+    \begin{itemize}
+        \item Each of two boxes contains twice as many red balls as blue balls.
+        \item One ball is randomly selected from each box.
+        \item The two draws independent of each other.
+    \end{itemize}
+    \bigskip
+
+    Let $X$ and $Y$ be discrete random variables associated
+    with the outcomes of the draw from the first and the
+    second box, respectively.
+    \bigskip
+
+    The probability of drawing a red ball from either
+    of the boxes is $\dfrac{2}{3}$, and the probability
+    of drawing a blue ball is $\dfrac{1}{3}$.
+\end{frame}
+
+\begin{frame}\frametitle{Joint Distribution}
+    \begin{table}
+        {\centering
+        \renewcommand{\arraystretch}{2}
+        \noindent\begin{tabular}{c|c|c|c}
+                        \hline
+                        & $X = \text{Red}$
+                        & $X = \text{Blue}$
+                        & $p(Y)$ \\ \hline
+            $Y = \text{Red}$
+                        & $\tfrac{2}{3}\cdot\tfrac{2}{3} = \tfrac{4}{9}$
+                        & $\tfrac{1}{3}\cdot\tfrac{2}{3} = \tfrac{2}{9}$
+                        & $\tfrac{4}{9} + \tfrac{2}{9} = \tfrac{2}{3}$ \\
+                        \hline
+            $Y = \text{Blue}$
+                        & $\tfrac{2}{3}\cdot\tfrac{1}{3} = \tfrac{2}{9}$
+                        & $\tfrac{1}{3}\cdot\tfrac{1}{3} = \tfrac{1}{9}$
+                        & $\tfrac{2}{9} + \tfrac{1}{9} = \tfrac{1}{3}$ \\ \hline
+            $p(X)$        & $\tfrac{4}{9} + \tfrac{2}{9} = \tfrac{2}{3}$
+                        & $\tfrac{2}{9} + \tfrac{1}{9} = \tfrac{1}{3}$
+                        & \\\hline
+        \end{tabular}
+        \captionsetup{margin={-2mm, 0pt}}
+        \caption{Joint and marginal distributions for two independent draws}
+        \label{tab:urn-joint}
+        }
+    \end{table}
+    \bigskip
+
+    The marginal distribution of $X$ is obtained by summing
+    the joint distribution over all possible values of $Y$:
+    \[
+        p(X = x) = \sum_{y} p(X = x,\, Y = y)
+    \]
 \end{frame}
 
 
 \begin{frame}\frametitle{Marginalization}
     Suppose two random variables
     $y$ and $z$ have a joint distribution $p(y, z)$.
-    \vsp
+    \bigskip
 
     To get the distribution of $y$ alone, we add up the
     joint probability over every possible value of $z$:
     \[
         p(y) = \sum_{z} p(y, z) = \sum_{z} p(z)\, p(y \mid z).
     \]
-
     This is called \emph{marginalizing out} $z$.
+    \smallskip
+
+    After the sum, $z$ no longer appears in the result.
+\end{frame}
+
+\begin{frame}\frametitle{A Quick Reminder}
+    \[
+        p(y) = \sum_{z} p(y, z) = \sum_{z} p(z)\, p(y \mid z).
+    \]
+    \bigskip
+
+    \pause
+    \[
+        \sum_{y} p(y) = \sum_{y} \sum_{z} p(y, z) = 1.
+    \]
+\end{frame}
+
+\begin{frame}\frametitle{Marginalization}
+    \textbf{Basic rules}
+    \begin{align*}
+        p(y \mid z) &= \frac{p(y, z)}{p(z)}, \quad p(z) > 0 && \text{conditional} \\
+        p(y, z)     &= p(z)\, p(y \mid z)                   && \text{product rule} \\
+        p(y)        &= \sum_{z} p(y, z)                     && \text{marginalization}
+    \end{align*}
 
     \vsp
-    After the sum, $z$ no longer appears in the result.
+
+    \textbf{In RAG-Sequence} (everything conditioned on the query $x$)
+    \begin{align*}
+        p(y, z \mid x) &= p(z \mid x)\, p(y \mid x, z) \\[4pt]
+        p(y \mid x)    &\approx \sum_{z \in \mathrm{top}\text{-}k(x)}
+                        \underbrace{p(z \mid x)}_{\text{retriever}}\;
+                        \underbrace{\prod_{i} p(y_i \mid x, z, y_{<i})}_{\text{generator}}
+    \end{align*}
 \end{frame}
 
 \begin{frame}\frametitle{Marginal Distribution}
@@ -192,10 +470,119 @@
     \href{https://en.wikipedia.org/wiki/Marginal\_distribution}{Wikipedia: Marginal Distribution}
 \end{frame}
 
-\begin{frame}\frametitle{Marginal Distribution - An Example}
+\begin{frame}\frametitle{RAG-Sequence Model}
+    The RAG-Sequence model uses the same retrieved
+    document to generate the complete sequence.
+    \bigskip
 
-    \vfill
-    \href{https://en.wikipedia.org/wiki/Joint_probability_distribution}{Wikipedia: Joint Probability Distribution}
+    It treats the retrieved document as a single
+    latent variable that is marginalized to get the
+    probability $p(y \mid x)$ via a \emph{top-K}
+    approximation.
+
+    \begin{align*}
+        p_{\text{RAG-Sequence}}(y \mid x)
+        &\approx^{\dagger}
+        \sum_{\mathclap{z \in \mathrm{top}\text{-}k(p(\cdot \mid x))}}
+            p_{\eta}(z \mid x)\, p_{\theta}(y \mid x, z) \\
+        &=
+        \sum_{\mathclap{z \in \mathrm{top}\text{-}k(p(\cdot \mid x))}}
+            p_{\eta}(z \mid x) \prod_{i=1}^{N} p_{\theta}(y_i \mid x, z, y_{<i})
+    \end{align*}
+
+    $\dagger${\color{clightblue}{\scriptsize{notice $p_{\text{RAG-Sequence}}$ is an approximation.}}}
+\end{frame}
+
+\begin{frame}\frametitle{RAG-Sequence Model}
+    \textbf{What happens if output is not renormalized?}
+    \smallskip
+
+    Suppose $p(z | x)$ is the full softmax over (say) all 100M passages,
+    and you simply drop every passage outside the \emph{top-k}.
+    \begin{align*}
+        \sum_{y} \sum_{z \in \mathrm{top}\text{-}k(x)} p(z \mid x)\, p(y \mid x, z)
+            &= \sum_{z \in \mathrm{top}\text{-}k(x)} p(z \mid x)
+                \underbrace{\sum_{y} p(y \mid x, z)}_{=\,1} \\
+            &= \sum_{z \in \mathrm{top}\text{-}k(x)} p(z \mid x) \;\le\; 1
+    \end{align*}
+
+    Because each $p(y \mid x, z)$ sums to $1$ over $y$.
+    Every dropped term is non-negative, so the truncated
+    sum is a lower bound on the true $p(y \mid x)$.
+\end{frame}
+
+\begin{frame}\frametitle{RAG-Sequence Model}
+    \[
+        p(y, z \mid x) = p(z \mid x) \, p(y \mid x, z)
+    \]
+    represents the joint probability of retrieving a
+    specific document $z$ and generating the complete
+    answer $y$ from it, given the input $x$.
+    \bigskip
+
+
+    "The probability of picking a specific reference
+    document and using it to write a specific full
+    answer (\(p(y, z \mid x)\)) equals the probability
+    of finding that relevant document based on your
+    question (\(p(z \mid x)\)), multiplied by the
+    probability of the AI generating that entire
+    answer using both your question and that single
+    document (\(p(y \mid x, z)\))."
+\end{frame}
+
+\begin{frame}\frametitle{RAG-Sequence Model}
+    The top K documents are retrieved using the
+    retriever, and the generator produces the output
+    sequence probability for each document,
+    which are then marginalized.
+
+    \begin{itemize}
+        \item Ideally $p(y, z \mid x)$ is a joint
+            distribution over all $(y, z)$,
+            with $z$ ranging over the whole corpus.
+        \item If we truncate to the \emph{top-k}
+            without renormalizing,
+            the total is $\sum_{z \in \mathrm{top}\text{-}k(x)} p(z \mid x) \;\le\; 1$.
+        \item The result is a lower bound on the true $p(y | x)$.
+    \end{itemize}
+    RAG actualy applies the softmax over only
+    the $k$ retrieved passages.
+    \smallskip
+
+    The weights then sum to $1$, and $p(y \mid x)$
+    is a proper distribution again.
+\end{frame}
+
+\begin{frame}[fragile]{RAG-Sequence: scoring one answer}
+    \begin{lstlisting}[style=onblack,
+                        xleftmargin=-3em,
+                        linewidth=\dimexpr\textwidth+3em\relax]
+    def rag_sequence_prob(x, y, k):
+        docs, scores = retriever.top_k(x, k)   # top-k documents
+        p_z = softmax(scores)                  # p(z|x), sums to 1
+
+        total = 0.0
+        for j, z in enumerate(docs):           # loop over docs
+            seq_prob = 1.0
+            for i in range(len(y)):            # loop over tokens
+                dist = generator(x, z, y[:i])  # softmax over vocab
+                seq_prob *= dist[y[i]]         # p(y_i | x, z, y_<i)
+            total += p_z[j] * seq_prob         # weight by p(z|x)
+
+        return total                           # p(y|x) for this y
+    \end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{RAG-Sequence: scoring one answer}
+    \begin{lstlisting}[style=onblack,
+                        xleftmargin=-3em,
+                        linewidth=\dimexpr\textwidth+3em\relax]
+        def generator(x, z, y_prefix):
+            # returns a probability distribution over the next token
+            # p(y_i | x, z, y_<i)
+            pass
+    \end{lstlisting}
 \end{frame}
 
 \begin{frame}\frametitle{RAG-Token Model}
@@ -279,7 +666,6 @@
     latent document for each target token and
     marginalize accordingly.
 
-
     \begin{itemize}
         \item The RAG-Token model marginalizes over
             all retrieved documents for each token
@@ -290,17 +676,6 @@
 \end{frame}
 
 
-\begin{frame}\frametitle{}
-\end{frame}
-
-\begin{frame}\frametitle{}
-\end{frame}
-
-\begin{frame}\frametitle{}
-\end{frame}
-
-\begin{frame}\frametitle{}
-\end{frame}
 
 \begin{frame}\frametitle{}
 \end{frame}

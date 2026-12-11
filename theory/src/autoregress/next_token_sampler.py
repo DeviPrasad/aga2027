@@ -173,10 +173,7 @@ def compare_temperatures(tokenizer, z, temperatures, num_rows=5):
         print(line)
 
 
-# -----------------------------------------------------------------------------
 # Generation loop
-# -----------------------------------------------------------------------------
-
 def generate_continuation(lm, tokenizer, input_ids, vocab_size):
     # Each step: forward pass -> filtered probabilities -> sample one token
     # -> append it to the input -> repeat. That is all "generation" is.
