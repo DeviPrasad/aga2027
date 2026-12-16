@@ -320,6 +320,14 @@ generating the next token $y_i$.
         \item Marginalization
     \end{itemize}
 
+    \bigskip
+    Throughout this discussion, we consider only
+    discrete random variables with finite support.
+    \begin{itemize}
+        \item[--] The support of a random variable
+            is the set of all values it can take
+            with non-zero probability.
+    \end{itemize}
 \end{frame}
 
 \begin{frame}\frametitle{Conditional Distribution and Joint Distribution}
@@ -398,48 +406,59 @@ generating the next token $y_i$.
     \end{table}
     \bigskip
 
-    The marginal distribution of $X$ is obtained by summing
-    the joint distribution over all possible values of $Y$:
+    The marginal distribution of $X$ is defined for each $x$ by summing
+    the joint probability over all possible values of $Y$:
     \[
-        p(X = x) = \sum_{y} p(X = x,\, Y = y)
+        p(x) = \sum_{y} p(x, y)
     \]
 \end{frame}
 
 
 \begin{frame}\frametitle{Marginalization}
-    Suppose two random variables
-    $y$ and $z$ have a joint distribution $p(y, z)$.
+    Let two discrete random variables
+    $X$ and $Y$ have a joint distribution $p(X, Y)$.
     \bigskip
 
-    To get the distribution of $y$ alone, we add up the
-    joint probability over every possible value of $z$:
+    To obtain the distribution of $X$ alone, we add up the
+    joint probability over every possible value of $Y$:
     \[
-        p(y) = \sum_{z} p(y, z) = \sum_{z} p(z)\, p(y \mid z).
+        p(x) = \sum_{y} p(x, y) = \sum_{y} p(y)\, p(x \mid y).
     \]
-    This is called \emph{marginalizing out} $z$.
+    This is called \emph{marginalizing out} $Y$.
     \smallskip
 
-    After the sum, $z$ no longer appears in the result.
+    After the sum, $Y$ no longer appears in the result.
 \end{frame}
 
 \begin{frame}\frametitle{A Quick Reminder}
-    \[
-        p(y) = \sum_{z} p(y, z) = \sum_{z} p(z)\, p(y \mid z).
-    \]
-    \bigskip
+    Let $X$ and $Y$ be two independent ramdom variables.
+    \smallskip
 
-    \pause
+    The marginal probability of \(X = x\) is obtained
+    by summing the joint probabilities over all
+    possible values of \(Y\):
     \[
-        \sum_{y} p(y) = \sum_{y} \sum_{z} p(y, z) = 1.
+        p(x) = \sum_{y} p(x, y)
+    \]
+    \smallskip
+
+    Then
+    \[
+        p(x) = \sum_{y} p(x, y) = \sum_{y} p(y)\, p(x \mid y).
+    \]
+    \smallskip
+
+    \[
+        \sum_{x} p(x) = \sum_{x} \sum_{y} p(x, y) = 1.
     \]
 \end{frame}
 
 \begin{frame}\frametitle{Marginalization}
     \textbf{Basic rules}
     \begin{align*}
-        p(y \mid z) &= \frac{p(y, z)}{p(z)}, \quad p(z) > 0 && \text{conditional} \\
-        p(y, z)     &= p(z)\, p(y \mid z)                   && \text{product rule} \\
-        p(y)        &= \sum_{z} p(y, z)                     && \text{marginalization}
+        p(x \mid y) &= \frac{p(x, y)}{p(y)}, \quad p(y) > 0 && \text{conditional} \\
+        p(x, y)     &= p(y)\, p(x \mid y)                   && \text{product rule} \\
+        p(x)        &= \sum_{y} p(x, y)                     && \text{marginalization}
     \end{align*}
 
     \vsp
@@ -524,14 +543,104 @@ generating the next token $y_i$.
     "The probability of picking a specific reference
     document and using it to write a specific full
     answer (\(p(y, z \mid x)\)) equals the probability
-    of finding that relevant document based on your
+    of finding that relevant document based on the
     question (\(p(z \mid x)\)), multiplied by the
     probability of the AI generating that entire
-    answer using both your question and that single
+    answer using both the question and that single
     document (\(p(y \mid x, z)\))."
 \end{frame}
 
 \begin{frame}\frametitle{RAG-Sequence Model}
+    \begin{itemize}
+        \item \textbf{Core assumption} \\
+            One latent document \(z\) generates
+            the entire output sequence \(y\).
+        \item \textbf{Strengths} \\
+            \begin{itemize}
+                \item Better document-level coherence.\\
+                \item Ensures the entire answer stays
+                        grounded in a single consistent source.
+            \end{itemize}
+        \item \textbf{Paper Benchmarks} \\
+            Stronger on Open-Domain QA where a
+            single passage holds the answer
+            (e.g., Natural Questions).
+        \item \textbf{Decoding Complexity}\\
+            Harder to decode cleanly.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Components of the RAG-Sequence Model}
+    \begin{itemize}
+        \item BERT - Bidirectional Encoder Representations from Transformers.
+        \item DPR - Dense Passage Retriever.
+        \item BART - Bidirectional and Auto-Regressive Transformers.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Components of the RAG-Sequence Model}
+    \textbf{BERT}\smallskip
+
+    \begin{itemize}
+        \item Reads text in both directions at once.
+        \item Builds deep,  context-aware vector representations
+            of words and sentences.
+        \item Uses self-attention across the entire input
+            sequence simultaneously.
+        \item Every token's representation is shaped by
+            both its preceding and following context.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Components of the RAG-Sequence Model}
+    \textbf{BERT}\smallskip
+
+    Pre-trained on large unlabeled text corpus.
+        (such as Wikipedia and Toronto Book Corpus).
+    \smallskip
+
+    Fine-tuned with a task-specific output head on
+        smaller labeled datasets.
+    \smallskip
+
+    Extremely good at tasks such as
+        \begin{itemize}
+            \item classification
+            \item named entity recognition (NER)
+            \item semantic search, and
+            \item extractive question answering
+        \end{itemize}
+\end{frame}
+
+\begin{frame}\frametitle{Components of the RAG-Sequence Model}
+    BERT's encoder architecture directly underpins
+    DPR (Dense Passage Retriever).
+    \smallskip
+
+    DPR uses dual BERT encoders to turn queries and
+    Wikipedia passages into dense vectors for
+    similarity search.
+\end{frame}
+
+\begin{frame}\frametitle{Components of the RAG-Sequence Model}
+    \textbf{BART}
+    \smallskip
+
+    \begin{itemize}
+        \item The retriever (DPR) acts as RAG's non-parametric memory.
+        \item It fetches relevant passages $z$ from Wikipedia.
+    \end{itemize}
+    \smallskip
+
+    \begin{itemize}
+        \item BART acts as the generator that reads both the user's input
+        query $x$ and a retrieved document $z$,
+        \item It then autoregressively writes the final output sequence $y$.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}\frametitle{Thoughts about RAG-Sequence Model}
     The top K documents are retrieved using the
     retriever, and the generator produces the output
     sequence probability for each document,
@@ -554,7 +663,7 @@ generating the next token $y_i$.
     is a proper distribution again.
 \end{frame}
 
-\begin{frame}[fragile]{RAG-Sequence: scoring one answer}
+\begin{frame}[fragile]{RAG-Sequence: scoring an answer}
     \begin{lstlisting}[style=onblack,
                         xleftmargin=-3em,
                         linewidth=\dimexpr\textwidth+3em\relax]
@@ -574,7 +683,7 @@ generating the next token $y_i$.
     \end{lstlisting}
 \end{frame}
 
-\begin{frame}[fragile]{RAG-Sequence: scoring one answer}
+\begin{frame}[fragile]{RAG-Sequence: scoring an answer}
     \begin{lstlisting}[style=onblack,
                         xleftmargin=-3em,
                         linewidth=\dimexpr\textwidth+3em\relax]
@@ -585,6 +694,7 @@ generating the next token $y_i$.
     \end{lstlisting}
 \end{frame}
 
+\iffalse
 \begin{frame}\frametitle{RAG-Token Model}
     \begin{equation}
         p_{\text{RAG-Token}}(y \mid x)
@@ -675,9 +785,10 @@ generating the next token $y_i$.
     \end{itemize}
 \end{frame}
 
+\fi
 
 
-\begin{frame}\frametitle{}
+\begin{frame}\frametitle{Questions}
 \end{frame}
 
 \end{document}
